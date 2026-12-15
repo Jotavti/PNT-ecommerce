@@ -1,57 +1,36 @@
-﻿@model e_commerce.Models.Usuario
+@model e_commerce.Models.Usuario
 
-<h3>Are you sure you want to delete this?</h3>
-<div>
-    <h4>Usuario</h4>
-    <hr />
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Password)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Password)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Nombre)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Nombre)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Apellido)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Apellido)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Correo)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Correo)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Domicilio)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Domicilio)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.CodigoPostal)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.CodigoPostal)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Telefono)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Telefono)
-        </dd>
-    </dl>
-    
-    <form asp-action="Delete">
-        <input type="hidden" asp-for="DNI" />
-        <input type="submit" value="Delete" class="btn btn-danger" /> |
-        <a asp-action="Index">Back to List</a>
-    </form>
+@{
+    ViewData["Title"] = "Borrar usuario";
+}
+
+<div class="ic-titulo">
+    <h1>Borrar usuario</h1>
+    <p>¿Seguro que querés borrar este usuario? Esta acción no se puede deshacer.</p>
+</div>
+
+<div class="row">
+    <div class="col-lg-7">
+        <div class="ic-panel border-danger">
+        <dl class="row ic-datos mb-0">
+            <dt class="col-sm-4">DNI</dt>
+            <dd class="col-sm-8">@Model.DNI</dd>
+            <dt class="col-sm-4">Nombre</dt>
+            <dd class="col-sm-8">@Model.Nombre @Model.Apellido</dd>
+            <dt class="col-sm-4">Correo</dt>
+            <dd class="col-sm-8">@Model.Correo</dd>
+            <dt class="col-sm-4">Domicilio</dt>
+            <dd class="col-sm-8">@Model.Domicilio (CP @Model.CodigoPostal)</dd>
+            <dt class="col-sm-4">Teléfono</dt>
+            <dd class="col-sm-8">@Model.Telefono</dd>
+            <dt class="col-sm-4">Rol</dt>
+            <dd class="col-sm-8">@Model.Rol</dd>
+        </dl>
+        </div>
+        <form asp-action="Delete" class="d-flex gap-2">
+            <input type="hidden" asp-for="DNI" />
+            <button type="submit" class="btn btn-danger">Sí, borrar</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+        </form>
+    </div>
 </div>

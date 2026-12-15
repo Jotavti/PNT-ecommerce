@@ -3,63 +3,95 @@
     ViewData["Title"] = "Mi carrito";
 }
 
-<h1>Mi carrito</h1>
+<div class="ic-titulo">
+    <h1>Mi carrito</h1>
+    <p>Revisá los productos antes de finalizar la compra.</p>
+</div>
 
 <partial name="_Mensajes" />
 
 @if (Model.EstaVacio())
 {
-    <p>Tu carrito está vacío.</p>
-    <a asp-controller="Home" asp-action="Index" class="btn btn-primary">Ir al catálogo</a>
+    <div class="ic-panel ic-vacio">
+        <div class="ic-vacio-icono">&#128722;</div>
+        <h4>Tu carrito está vacío</h4>
+        <p>Agregá productos desde el catálogo para empezar.</p>
+        <a asp-controller="Home" asp-action="Index" class="btn btn-primary">Ir al catálogo</a>
+    </div>
 }
 else
 {
-    <table class="table align-middle">
-        <thead>
-            <tr>
-                <th>Producto</th>
-                <th>Precio</th>
-                <th>Cantidad</th>
-                <th>Subtotal</th>
-                <th></th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var item in Model.Items)
-            {
-                <tr>
-                    <td>@item.Nombre</td>
-                    <td>@item.Precio.ToString("C")</td>
-                    <td>
-                        <form asp-action="Actualizar" method="post" class="d-flex gap-2">
-                            <input type="hidden" name="id" value="@item.ProductoId" />
-                            <input type="number" name="cantidad" value="@item.Cantidad" min="0" class="form-control" style="width:90px" />
-                            <button type="submit" class="btn btn-outline-secondary btn-sm">Actualizar</button>
-                        </form>
-                    </td>
-                    <td>@item.Subtotal.ToString("C")</td>
-                    <td>
-                        <form asp-action="Quitar" asp-route-id="@item.ProductoId" method="post">
-                            <button type="submit" class="btn btn-outline-danger btn-sm">Quitar</button>
-                        </form>
-                    </td>
-                </tr>
-            }
-        </tbody>
-        <tfoot>
-            <tr>
-                <th colspan="3" class="text-end">Total</th>
-                <th>@Model.CalcularTotalCarrito().ToString("C")</th>
-                <th></th>
-            </tr>
-        </tfoot>
-    </table>
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="ic-panel">
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Producto</th>
+                                <th>Precio</th>
+                                <th>Cantidad</th>
+                                <th class="text-end">Subtotal</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.Items)
+                            {
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <span class="ic-mini-letra">@item.Nombre.Substring(0, 1).ToUpper()</span>
+                                            <strong>@item.Nombre</strong>
+                                        </div>
+                                    </td>
+                                    <td>@item.Precio.ToString("C")</td>
+                                    <td>
+                                        <form asp-action="Actualizar" method="post" class="d-flex gap-2">
+                                            <input type="hidden" name="id" value="@item.ProductoId" />
+                                            <input type="number" name="cantidad" value="@item.Cantidad" min="0" class="form-control form-control-sm ic-cantidad" aria-label="Cantidad" />
+                                            <button type="submit" class="btn btn-outline-secondary btn-sm">Actualizar</button>
+                                        </form>
+                                    </td>
+                                    <td class="text-end fw-semibold">@item.Subtotal.ToString("C")</td>
+                                    <td class="text-end">
+                                        <form asp-action="Quitar" asp-route-id="@item.ProductoId" method="post">
+                                            <button type="submit" class="btn btn-outline-danger btn-sm">Quitar</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
 
-    <div class="d-flex gap-2">
-        <a asp-controller="Home" asp-action="Index" class="btn btn-outline-primary">Seguir comprando</a>
-        <form asp-action="Vaciar" method="post">
-            <button type="submit" class="btn btn-outline-danger">Vaciar carrito</button>
-        </form>
-        <a asp-action="Checkout" class="btn btn-success">Finalizar compra</a>
+            <div class="d-flex flex-wrap gap-2">
+                <a asp-controller="Home" asp-action="Index" class="btn btn-outline-primary">&larr; Seguir comprando</a>
+                <form asp-action="Vaciar" method="post">
+                    <button type="submit" class="btn btn-outline-danger">Vaciar carrito</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="ic-panel">
+                <h4>Resumen</h4>
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Productos</span>
+                    <span>@Model.CantidadTotal() unidad(es)</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="text-muted">Envío</span>
+                    <span class="text-success">Gratis</span>
+                </div>
+                <hr />
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="fw-semibold">Total</span>
+                    <span class="ic-total">@Model.CalcularTotalCarrito().ToString("C")</span>
+                </div>
+                <a asp-action="Checkout" class="btn btn-acento w-100 py-2">Finalizar compra</a>
+            </div>
+        </div>
     </div>
 }

@@ -2,6 +2,11 @@
     ViewData["Title"] = "Acceso denegado";
 }
 
-<h1>Acceso denegado</h1>
-<p>No tenés permisos para ver esta página. Solo el administrador puede acceder.</p>
-<a asp-controller="Home" asp-action="Index">Volver al catálogo</a>
+<div class="ic-auth">
+    <div class="ic-panel ic-vacio">
+        <div class="ic-vacio-icono">&#128274;</div>
+        <h1 class="h3">Acceso denegado</h1>
+        <p>No tenés permisos para ver esta página. Solo el administrador puede acceder.</p>
+        <a asp-controller="Home" asp-action="Index" class="btn btn-primary">Volver al catálogo</a>
+    </div>
+</div>

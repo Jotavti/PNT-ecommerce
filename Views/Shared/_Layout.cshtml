@@ -1,45 +1,46 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - e_commerce</title>
+    <title>@ViewData["Title"] - i-comers</title>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/e_commerce.styles.css" asp-append-version="true" />
 </head>
 <body>
     <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">e_commerce</a>
+        <nav class="navbar navbar-expand-lg navbar-dark ic-navbar">
+            <div class="container">
+                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">i-<span>comers</span></a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
+                        aria-expanded="false" aria-label="Abrir menú">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
+                <div class="navbar-collapse collapse justify-content-between">
+                    <ul class="navbar-nav flex-grow-1 gap-1">
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Catálogo</a>
+                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Catálogo</a>
                         </li>
                         @if (User.Identity?.IsAuthenticated == true)
                         {
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Carrito" asp-action="Index">
-                                    Carrito (@(Context.Session.GetInt32("CantidadCarrito") ?? 0))
+                                <a class="nav-link" asp-controller="Carrito" asp-action="Index">
+                                    &#128722; Carrito
+                                    <span class="ic-badge-carrito">@(Context.Session.GetInt32("CantidadCarrito") ?? 0)</span>
                                 </a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Carrito" asp-action="MisOrdenes">Mis órdenes</a>
+                                <a class="nav-link" asp-controller="Carrito" asp-action="MisOrdenes">Mis órdenes</a>
                             </li>
                         }
                         @if (User.IsInRole("Admin"))
                         {
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Productoes" asp-action="Index">Productos (Admin)</a>
+                                <a class="nav-link" asp-controller="Productoes" asp-action="Index">Productos <span class="ic-admin-label">Admin</span></a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Usuarios" asp-action="Index">Usuarios (Admin)</a>
+                                <a class="nav-link" asp-controller="Usuarios" asp-action="Index">Usuarios <span class="ic-admin-label">Admin</span></a>
                             </li>
                         }
                     </ul>
@@ -48,15 +49,22 @@
             </div>
         </nav>
     </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
-    </div>
 
-    <footer class="border-top footer text-muted">
+    <main role="main" class="pb-3">
         <div class="container">
-            &copy; 2024 - e_commerce - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+            @RenderBody()
+        </div>
+    </main>
+
+    <footer class="ic-footer">
+        <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div>
+                <span class="ic-footer-marca">i-<span>comers</span></span>
+                <span class="ms-2">Tu tienda online</span>
+            </div>
+            <div>
+                &copy; @DateTime.Now.Year i-comers · <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacidad</a>
+            </div>
         </div>
     </footer>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>

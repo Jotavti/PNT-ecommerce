@@ -1,29 +1,39 @@
 @model e_commerce.Models.Orden
 
-<p class="mb-1"><strong>Orden N°:</strong> @Model.NroOrden</p>
-@* "o" = formato ISO 8601, por ejemplo 2026-12-15T10:30:00.0000000 *@
-<p class="mb-1"><strong>Fecha (ISO 8601):</strong> @Model.FechaOrden.ToString("o")</p>
-<p class="mb-1"><strong>Dirección de entrega:</strong> @Model.DireccionEntrega (CP @Model.CodPostalEntrega)</p>
+<div class="ic-orden-cabecera">
+    <div>
+        <div class="ic-orden-nro">Orden N° @Model.NroOrden</div>
+        @* "o" = formato ISO 8601, por ejemplo 2026-12-15T10:30:00.0000000 *@
+        <div class="ic-dato">Fecha (ISO 8601): @Model.FechaOrden.ToString("o")</div>
+        <div class="ic-dato">Entrega: @Model.DireccionEntrega (CP @Model.CodPostalEntrega)</div>
+    </div>
+    <div class="text-end">
+        <div class="ic-dato">Total</div>
+        <div class="ic-total">@Model.Total.ToString("C")</div>
+    </div>
+</div>
 
-<table class="table table-sm mt-2">
-    <thead>
-        <tr><th>Producto</th><th>Cantidad</th><th>Precio unitario</th><th>Subtotal</th></tr>
-    </thead>
-    <tbody>
-        @foreach (var item in Model.Items)
-        {
+<div class="table-responsive">
+    <table class="table table-sm align-middle mb-0">
+        <thead>
+            <tr><th>Producto</th><th class="text-center">Cantidad</th><th class="text-end">Precio unitario</th><th class="text-end">Subtotal</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.Items)
+            {
+                <tr>
+                    <td>@item.Producto?.Nombre</td>
+                    <td class="text-center">@item.Cantidad</td>
+                    <td class="text-end">@item.PrecioUnitario.ToString("C")</td>
+                    <td class="text-end">@item.Subtotal.ToString("C")</td>
+                </tr>
+            }
+        </tbody>
+        <tfoot>
             <tr>
-                <td>@item.Producto?.Nombre</td>
-                <td>@item.Cantidad</td>
-                <td>@item.PrecioUnitario.ToString("C")</td>
-                <td>@item.Subtotal.ToString("C")</td>
+                <th colspan="3" class="text-end">Total (@Model.CantProd unidades)</th>
+                <th class="text-end">@Model.Total.ToString("C")</th>
             </tr>
-        }
-    </tbody>
-    <tfoot>
-        <tr>
-            <th colspan="3" class="text-end">Total (@Model.CantProd unidades)</th>
-            <th>@Model.Total.ToString("C")</th>
-        </tr>
-    </tfoot>
-</table>
+        </tfoot>
+    </table>
+</div>

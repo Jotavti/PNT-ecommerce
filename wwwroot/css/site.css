@@ -1,5 +1,26 @@
+/* ============================================
+   i-comers - hoja de estilos del sitio
+   Se apoya en Bootstrap 5 y redefine colores,
+   tipografía y algunos componentes.
+   ============================================ */
+
+:root {
+  --ic-primario: #4f46e5;        /* violeta índigo */
+  --ic-primario-oscuro: #4338ca;
+  --ic-acento: #f97316;          /* naranja */
+  --ic-acento-oscuro: #ea580c;
+  --ic-fondo: #f5f6fb;
+  --ic-texto: #1f2937;
+  --ic-gris: #6b7280;
+  --ic-borde: #e5e7eb;
+  --ic-radio: 14px;
+  --ic-sombra: 0 4px 18px rgba(31, 41, 55, .08);
+}
+
 html {
   font-size: 14px;
+  position: relative;
+  min-height: 100%;
 }
 
 @media (min-width: 768px) {
@@ -8,15 +29,473 @@ html {
   }
 }
 
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
-}
-
-html {
-  position: relative;
-  min-height: 100%;
-}
-
 body {
-  margin-bottom: 60px;
+  background-color: var(--ic-fondo);
+  color: var(--ic-texto);
+  font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+main {
+  flex: 1 0 auto;
+}
+
+a {
+  color: var(--ic-primario);
+}
+
+a:hover {
+  color: var(--ic-primario-oscuro);
+}
+
+h1, h2, h3, h4, h5 {
+  font-weight: 700;
+}
+
+/* ---------- Barra de navegación ---------- */
+
+.ic-navbar {
+  background: linear-gradient(90deg, #312e81 0%, var(--ic-primario) 100%);
+  box-shadow: 0 2px 12px rgba(49, 46, 129, .25);
+}
+
+.ic-navbar .navbar-brand {
+  font-weight: 800;
+  font-size: 1.5rem;
+  letter-spacing: -.5px;
+  color: #fff;
+}
+
+.ic-navbar .navbar-brand span {
+  color: var(--ic-acento);
+}
+
+.ic-navbar .nav-link {
+  color: rgba(255, 255, 255, .85);
+  font-weight: 500;
+  border-radius: 8px;
+  padding: .45rem .8rem !important;
+}
+
+.ic-navbar .nav-link:hover,
+.ic-navbar .nav-link:focus {
+  color: #fff;
+  background-color: rgba(255, 255, 255, .12);
+}
+
+.ic-navbar .navbar-toggler {
+  border-color: rgba(255, 255, 255, .4);
+}
+
+.ic-navbar .navbar-toggler-icon {
+  filter: invert(1);
+}
+
+.ic-saludo {
+  color: rgba(255, 255, 255, .9);
+  font-size: .95rem;
+}
+
+.ic-badge-carrito {
+  background-color: var(--ic-acento);
+  color: #fff;
+  border-radius: 999px;
+  font-size: .75rem;
+  padding: .15rem .5rem;
+  margin-left: .25rem;
+}
+
+.ic-admin-label {
+  font-size: .7rem;
+  text-transform: uppercase;
+  letter-spacing: .5px;
+  background-color: rgba(255, 255, 255, .18);
+  border-radius: 6px;
+  padding: .1rem .35rem;
+  margin-left: .25rem;
+}
+
+/* ---------- Encabezado de página ---------- */
+
+.ic-titulo {
+  margin: 1.5rem 0 1.25rem;
+}
+
+.ic-titulo h1 {
+  margin-bottom: .25rem;
+}
+
+.ic-titulo p {
+  color: var(--ic-gris);
+  margin-bottom: 0;
+}
+
+/* Banner de bienvenida del catálogo */
+.ic-hero {
+  background: linear-gradient(120deg, #312e81 0%, var(--ic-primario) 55%, #7c3aed 100%);
+  color: #fff;
+  border-radius: var(--ic-radio);
+  padding: 2.25rem 2rem;
+  margin: 1.5rem 0;
+  box-shadow: var(--ic-sombra);
+}
+
+.ic-hero h1 {
+  font-size: 2.2rem;
+  margin-bottom: .5rem;
+}
+
+.ic-hero h1 span span {
+  color: var(--ic-acento);
+}
+
+@media (max-width: 576px) {
+  .ic-hero {
+    padding: 1.5rem 1.25rem;
+  }
+
+  .ic-hero h1 {
+    font-size: 1.6rem;
+  }
+}
+
+.ic-hero p {
+  color: rgba(255, 255, 255, .85);
+  margin-bottom: 1.25rem;
+}
+
+.ic-hero .form-control {
+  border: none;
+  min-width: 260px;
+}
+
+/* ---------- Tarjetas / paneles ---------- */
+
+.ic-panel {
+  background-color: #fff;
+  border: 1px solid var(--ic-borde);
+  border-radius: var(--ic-radio);
+  box-shadow: var(--ic-sombra);
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.ic-panel h4 {
+  font-size: 1.15rem;
+  margin-bottom: 1rem;
+}
+
+/* Tarjeta de producto en el catálogo */
+.ic-producto {
+  border: 1px solid var(--ic-borde);
+  border-radius: var(--ic-radio);
+  box-shadow: var(--ic-sombra);
+  overflow: hidden;
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+
+.ic-producto:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 28px rgba(31, 41, 55, .14);
+}
+
+.ic-producto-img {
+  height: 200px;
+  background-color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  border-bottom: 1px solid var(--ic-borde);
+}
+
+.ic-producto-img img {
+  max-height: 100%;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+/* Cuando el producto no tiene imagen se muestra la inicial */
+.ic-sin-imagen {
+  width: 100%;
+  height: 100%;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #e0e7ff, #ede9fe);
+  color: var(--ic-primario);
+  font-size: 3rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ic-marca {
+  text-transform: uppercase;
+  letter-spacing: .6px;
+  font-size: .75rem;
+  font-weight: 600;
+  color: var(--ic-gris);
+}
+
+.ic-precio {
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: var(--ic-texto);
+}
+
+.ic-stock {
+  white-space: nowrap;
+  font-size: .8rem;
+  border-radius: 999px;
+  padding: .2rem .6rem;
+  font-weight: 600;
+}
+
+.ic-stock-ok {
+  background-color: #dcfce7;
+  color: #166534;
+}
+
+.ic-stock-poco {
+  background-color: #fef3c7;
+  color: #92400e;
+}
+
+.ic-stock-sin {
+  background-color: #fee2e2;
+  color: #991b1b;
+}
+
+.ic-cantidad {
+  width: 80px;
+}
+
+/* Miniatura en carrito y tablas */
+.ic-mini {
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  object-fit: contain;
+  background-color: #fff;
+  border: 1px solid var(--ic-borde);
+}
+
+.ic-mini-letra {
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #e0e7ff, #ede9fe);
+  color: var(--ic-primario);
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Estado vacío (carrito sin productos, sin órdenes, etc.) */
+.ic-vacio {
+  text-align: center;
+  padding: 3rem 1rem;
+}
+
+.ic-vacio .ic-vacio-icono {
+  font-size: 3rem;
+  margin-bottom: .5rem;
+}
+
+.ic-vacio p {
+  color: var(--ic-gris);
+}
+
+/* Resumen del total */
+.ic-total {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--ic-primario);
+}
+
+/* ---------- Tablas ---------- */
+
+.table {
+  --bs-table-bg: transparent;
+}
+
+.table > thead th {
+  font-size: .8rem;
+  text-transform: uppercase;
+  letter-spacing: .5px;
+  color: var(--ic-gris);
+  border-bottom-width: 1px;
+  font-weight: 600;
+}
+
+.table > :not(:first-child) {
+  border-top: 1px solid var(--ic-borde);
+}
+
+.table-hover > tbody > tr:hover > * {
+  --bs-table-accent-bg: #f5f3ff;
+}
+
+/* ---------- Botones ---------- */
+
+.btn {
+  border-radius: 10px;
+  font-weight: 600;
+}
+
+.btn-primary {
+  background-color: var(--ic-primario);
+  border-color: var(--ic-primario);
+}
+
+.btn-primary:hover,
+.btn-primary:focus {
+  background-color: var(--ic-primario-oscuro);
+  border-color: var(--ic-primario-oscuro);
+}
+
+.btn-outline-primary {
+  color: var(--ic-primario);
+  border-color: var(--ic-primario);
+}
+
+.btn-outline-primary:hover {
+  background-color: var(--ic-primario);
+  border-color: var(--ic-primario);
+}
+
+/* Botón destacado (comprar, agregar al carrito) */
+.btn-acento {
+  background-color: var(--ic-acento);
+  border-color: var(--ic-acento);
+  color: #fff;
+}
+
+.btn-acento:hover,
+.btn-acento:focus {
+  background-color: var(--ic-acento-oscuro);
+  border-color: var(--ic-acento-oscuro);
+  color: #fff;
+}
+
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus, .form-select:focus {
+  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem rgba(79, 70, 229, .45);
+}
+
+/* ---------- Formularios ---------- */
+
+.form-control,
+.form-select {
+  border-radius: 10px;
+  border-color: #d1d5db;
+  padding: .55rem .8rem;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--ic-primario);
+}
+
+.form-label,
+.control-label {
+  font-weight: 600;
+  font-size: .9rem;
+  margin-bottom: .3rem;
+}
+
+.form-group {
+  margin-bottom: 1rem;
+}
+
+/* Tarjeta centrada para login y registro */
+.ic-auth {
+  max-width: 460px;
+  margin: 2.5rem auto;
+}
+
+.ic-auth-ancho {
+  max-width: 720px;
+}
+
+.ic-auth .ic-panel {
+  padding: 2rem;
+}
+
+/* ---------- Alertas ---------- */
+
+.alert {
+  border-radius: 12px;
+  border: none;
+}
+
+/* ---------- Orden ---------- */
+
+.ic-orden-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .5rem;
+  margin-bottom: .75rem;
+}
+
+.ic-orden-nro {
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.ic-dato {
+  color: var(--ic-gris);
+  font-size: .9rem;
+}
+
+.ic-check {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background-color: #dcfce7;
+  color: #16a34a;
+  font-size: 2rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: .75rem;
+}
+
+/* Lista de datos (detalle / borrar) */
+.ic-datos dt {
+  color: var(--ic-gris);
+  font-weight: 600;
+}
+
+.ic-datos dd {
+  margin-bottom: .75rem;
+}
+
+/* ---------- Pie de página ---------- */
+
+.ic-footer {
+  flex-shrink: 0;
+  background-color: #1e1b4b;
+  color: rgba(255, 255, 255, .7);
+  padding: 1.5rem 0;
+  margin-top: 3rem;
+  font-size: .9rem;
+}
+
+.ic-footer a {
+  color: rgba(255, 255, 255, .85);
+}
+
+.ic-footer .ic-footer-marca {
+  font-weight: 800;
+  color: #fff;
+  font-size: 1.1rem;
+}
+
+.ic-footer .ic-footer-marca span {
+  color: var(--ic-acento);
 }
