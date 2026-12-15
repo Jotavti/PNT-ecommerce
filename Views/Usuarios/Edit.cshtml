@@ -1,4 +1,4 @@
-﻿@model e_commerce.Models.Usuario
+@model e_commerce.Models.Usuario
 
 <h4>Usuario</h4>
 <hr />
@@ -41,6 +41,13 @@
                 <label asp-for="Telefono" class="control-label"></label>
                 <input asp-for="Telefono" class="form-control" />
                 <span asp-validation-for="Telefono" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Rol" class="control-label"></label>
+                <select asp-for="Rol" class="form-control">
+                    <option value="@Roles.Cliente">Cliente</option>
+                    <option value="@Roles.Admin">Admin</option>
+                </select>
             </div>
             <div class="form-group">
                 <input type="submit" value="Save" class="btn btn-primary" />

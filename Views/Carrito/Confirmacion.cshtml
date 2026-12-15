@@ -1,0 +1,14 @@
+@model e_commerce.Models.Orden
+@{
+    ViewData["Title"] = "Compra confirmada";
+}
+
+<div class="alert alert-success">
+    <h4 class="alert-heading">¡Gracias por tu compra!</h4>
+    <p class="mb-0">Tu orden fue registrada correctamente.</p>
+</div>
+
+<partial name="_DetalleOrden" model="Model" />
+
+<a asp-controller="Home" asp-action="Index" class="btn btn-primary">Volver al catálogo</a>
+<a asp-action="MisOrdenes" class="btn btn-link">Ver mis órdenes</a>
