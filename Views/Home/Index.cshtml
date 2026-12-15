@@ -1,8 +1,48 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@model IEnumerable<e_commerce.Models.Producto>
+@{
+    ViewData["Title"] = "Catálogo";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<h1>Catálogo</h1>
+
+<form asp-action="Index" method="get" class="row g-2 mb-3">
+    <div class="col-auto">
+        <input type="text" name="buscar" value="@ViewBag.Buscar" class="form-control" placeholder="Buscar por nombre o marca" />
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-outline-primary">Buscar</button>
+        <a asp-action="Index" class="btn btn-link">Ver todo</a>
+    </div>
+</form>
+
+@if (!Model.Any())
+{
+    <p>No hay productos disponibles.</p>
+}
+
+<div class="row">
+    @foreach (var producto in Model)
+    {
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                @if (!string.IsNullOrEmpty(producto.Imagen))
+                {
+                    <img src="@producto.Imagen" class="card-img-top" alt="@producto.Nombre" style="max-height:200px; object-fit:contain;" />
+                }
+                <div class="card-body">
+                    <h5 class="card-title">@producto.Nombre</h5>
+                    <p class="card-text mb-1">Marca: @producto.Marca</p>
+                    <p class="card-text mb-1"><strong>@producto.Precio.ToString("C")</strong></p>
+                    <p class="card-text text-muted">Stock: @producto.Stock</p>
+
+                    @* Formulario para agregar al carrito con cantidad. Si no está logueado, lo manda al Login *@
+                    <form asp-controller="Carrito" asp-action="Agregar" method="post" class="d-flex gap-2">
+                        <input type="hidden" name="id" value="@producto.Id" />
+                        <input type="number" name="cantidad" value="1" min="1" max="@producto.Stock" class="form-control" style="width:90px" />
+                        <button type="submit" class="btn btn-primary">Agregar al carrito</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    }
 </div>
