@@ -12,7 +12,7 @@ using Microsoft.AspNetCore.Authorization;
 namespace e_commerce.Controllers
 {
     // Solo el administrador puede dar de alta, modificar y borrar productos
-    [Authorize(Roles = Roles.Admin)]
+    [Authorize(Roles = "Admin")]
     public class ProductoesController : Controller
     {
         private readonly EcommerceDbContext _context;

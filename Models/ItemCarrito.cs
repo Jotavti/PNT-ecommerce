@@ -10,6 +10,9 @@ namespace e_commerce.Models
         public int Cantidad { get; set; }
 
         // Atributo derivado (/subtotal en UML): se calcula, no se guarda
-        public double Subtotal => Precio * Cantidad;
+        public double Subtotal
+        {
+            get { return Precio * Cantidad; }
+        }
     }
 }

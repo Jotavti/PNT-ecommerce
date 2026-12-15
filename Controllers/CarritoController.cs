@@ -1,11 +1,11 @@
 using e_commerce.Context;
-using e_commerce.Helpers;
 using e_commerce.Models;
 using e_commerce.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
+using System.Text.Json;
 
 namespace e_commerce.Controllers
 {
@@ -13,9 +13,6 @@ namespace e_commerce.Controllers
     [Authorize]
     public class CarritoController : Controller
     {
-        // Clave con la que guardamos el carrito en la Session
-        public const string ClaveCarrito = "Carrito";
-
         private readonly EcommerceDbContext _context;
 
         public CarritoController(EcommerceDbContext context)
@@ -23,16 +20,24 @@ namespace e_commerce.Controllers
             _context = context;
         }
 
-        // ---------- Helpers para leer y guardar el carrito en la Session ----------
+        // ---------- Leer y guardar el carrito en la Session ----------
+        // La Session solo guarda texto o números, así que el carrito se guarda como JSON
 
         private Carrito ObtenerCarrito()
         {
-            return HttpContext.Session.GetObject<Carrito>(ClaveCarrito) ?? new Carrito();
+            string? json = HttpContext.Session.GetString("Carrito");
+            if (json == null)
+            {
+                return new Carrito();
+            }
+            return JsonSerializer.Deserialize<Carrito>(json) ?? new Carrito();
         }
 
         private void GuardarCarrito(Carrito carrito)
         {
-            HttpContext.Session.SetObject(ClaveCarrito, carrito);
+            HttpContext.Session.SetString("Carrito", JsonSerializer.Serialize(carrito));
+            // Guardamos también la cantidad para mostrarla en el menú (_Layout)
+            HttpContext.Session.SetInt32("CantidadCarrito", carrito.CantidadTotal());
         }
 
         // ---------- Ver el carrito ----------
@@ -143,7 +148,7 @@ namespace e_commerce.Controllers
         public async Task<IActionResult> Checkout()
         {
             var carrito = ObtenerCarrito();
-            if (carrito.EstaVacio)
+            if (carrito.EstaVacio())
             {
                 TempData["Error"] = "El carrito está vacío.";
                 return RedirectToAction(nameof(Index));
@@ -168,7 +173,7 @@ namespace e_commerce.Controllers
             var carrito = ObtenerCarrito();
             model.Carrito = carrito;
 
-            if (carrito.EstaVacio)
+            if (carrito.EstaVacio())
             {
                 TempData["Error"] = "El carrito está vacío.";
                 return RedirectToAction(nameof(Index));
@@ -178,9 +183,6 @@ namespace e_commerce.Controllers
             {
                 return View(model);
             }
-
-            // Transacción: o se guarda TODO (orden + descuento de stock) o no se guarda NADA
-            using var transaccion = await _context.Database.BeginTransactionAsync();
 
             var orden = new Orden
             {
@@ -197,7 +199,6 @@ namespace e_commerce.Controllers
                 var producto = await _context.Productos.FindAsync(item.ProductoId);
                 if (producto == null || !producto.TieneUnidades(item.Cantidad))
                 {
-                    await transaccion.RollbackAsync();
                     ModelState.AddModelError("", $"No hay stock suficiente de {item.Nombre}. Disponible: {producto?.Stock ?? 0}. Modificá la cantidad en el carrito.");
                     return View(model);
                 }
@@ -214,12 +215,13 @@ namespace e_commerce.Controllers
             }
 
             // Totales calculados en el servidor
-            orden.Total = orden.Items.Sum(i => i.Subtotal);
-            orden.CantProd = orden.Items.Sum(i => i.Cantidad);
+            orden.Total = carrito.CalcularTotalCarrito();
+            orden.CantProd = carrito.CantidadTotal();
 
+            // Un solo SaveChanges guarda la orden, sus items y el nuevo stock juntos:
+            // si algo falla, no se guarda nada
             _context.Ordenes.Add(orden);
             await _context.SaveChangesAsync();
-            await transaccion.CommitAsync();
 
             // Compra terminada: vaciamos el carrito
             carrito.VaciarCarrito();
@@ -260,10 +262,10 @@ namespace e_commerce.Controllers
         }
 
         // Solo deja ver órdenes propias (un usuario no puede ver la orden de otro cambiando el número en la URL)
-        private Task<Orden?> BuscarOrdenDelUsuario(int nroOrden)
+        private async Task<Orden?> BuscarOrdenDelUsuario(int nroOrden)
         {
             var dni = DniUsuarioLogueado();
-            return _context.Ordenes
+            return await _context.Ordenes
                 .Include(o => o.Items).ThenInclude(i => i.Producto)
                 .FirstOrDefaultAsync(o => o.NroOrden == nroOrden && o.UsuarioDNI == dni);
         }

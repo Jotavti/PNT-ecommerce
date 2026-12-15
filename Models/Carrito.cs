@@ -43,14 +43,36 @@ namespace e_commerce.Models
         }
 
         // Deja el carrito vacío (vaciarCarrito en el UML)
-        public void VaciarCarrito() => Items.Clear();
+        public void VaciarCarrito()
+        {
+            Items.Clear();
+        }
 
         // Suma de los subtotales (calcularTotalCarrito en el UML)
-        public double CalcularTotalCarrito() => Items.Sum(i => i.Subtotal);
+        public double CalcularTotalCarrito()
+        {
+            double total = 0;
+            foreach (var item in Items)
+            {
+                total += item.Subtotal;
+            }
+            return total;
+        }
 
         // Cantidad total de unidades (para mostrar en el menú)
-        public int CantidadTotal() => Items.Sum(i => i.Cantidad);
+        public int CantidadTotal()
+        {
+            int cantidad = 0;
+            foreach (var item in Items)
+            {
+                cantidad += item.Cantidad;
+            }
+            return cantidad;
+        }
 
-        public bool EstaVacio => Items.Count == 0;
+        public bool EstaVacio()
+        {
+            return Items.Count == 0;
+        }
     }
 }

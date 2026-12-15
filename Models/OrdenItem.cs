@@ -9,6 +9,8 @@ namespace e_commerce.Models
         [Key]
         public int Id { get; set; }
 
+        // [ForeignKey] le indica a EF que NroOrden es la clave foránea hacia Orden
+        [ForeignKey("Orden")]
         public int NroOrden { get; set; }
         public Orden? Orden { get; set; }
 
@@ -22,6 +24,9 @@ namespace e_commerce.Models
         public double PrecioUnitario { get; set; }
 
         [NotMapped]
-        public double Subtotal => PrecioUnitario * Cantidad;
+        public double Subtotal
+        {
+            get { return PrecioUnitario * Cantidad; }
+        }
     }
 }
