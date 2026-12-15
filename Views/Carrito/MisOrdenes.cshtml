@@ -3,18 +3,24 @@
     ViewData["Title"] = "Mis órdenes";
 }
 
-<h1>Mis órdenes</h1>
+<div class="ic-titulo">
+    <h1>Mis órdenes</h1>
+    <p>Historial de las compras que hiciste en i-comers.</p>
+</div>
 
 @if (!Model.Any())
 {
-    <p>Todavía no hiciste ninguna compra.</p>
+    <div class="ic-panel ic-vacio">
+        <div class="ic-vacio-icono">&#128230;</div>
+        <h4>Todavía no hiciste ninguna compra</h4>
+        <p>Cuando confirmes una compra la vas a ver acá.</p>
+        <a asp-controller="Home" asp-action="Index" class="btn btn-primary">Ir al catálogo</a>
+    </div>
 }
 
 @foreach (var orden in Model)
 {
-    <div class="card mb-3">
-        <div class="card-body">
-            <partial name="_DetalleOrden" model="orden" />
-        </div>
+    <div class="ic-panel">
+        <partial name="_DetalleOrden" model="orden" />
     </div>
 }

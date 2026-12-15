@@ -1,20 +1,14 @@
-﻿@if (Context.User.Identity.Name != null)
+@if (Context.User.Identity?.Name != null)
 {
-    <form asp-controller="Usuarios" asp-action="LogOut" method="post" id="logoutForm" class="navbar-right">
-        <ul class="nav navbar-nav navbar-right">
-            <li>
-                Hola @Context.User.Identity.Name! 
-            </li>
-            <li>
-                <button type="submit" class="btn btn-link navbar-btn navbar-link" >Cerrar Sesión</button>
-            </li>
-        </ul>
+    <form asp-controller="Usuarios" asp-action="LogOut" method="post" id="logoutForm" class="d-flex align-items-center gap-3">
+        <span class="ic-saludo">Hola, <strong>@Context.User.Identity.Name</strong></span>
+        <button type="submit" class="btn btn-sm btn-outline-light">Cerrar sesión</button>
     </form>
 }
 else
 {
-    <ul class="nav navbar-nav navbar-right">
-        <li><a class="nav-link text-dark" asp-controller="Usuarios" asp-action="Registro" >Registrarse</a></li>
-        <li><a class="nav-link text-dark" asp-controller="Usuarios" asp-action="Login">Login</a></li>
-    </ul>
+    <div class="d-flex align-items-center gap-2">
+        <a class="nav-link text-white" asp-controller="Usuarios" asp-action="Login">Ingresar</a>
+        <a class="btn btn-sm btn-acento" asp-controller="Usuarios" asp-action="Registro">Crear cuenta</a>
+    </div>
 }

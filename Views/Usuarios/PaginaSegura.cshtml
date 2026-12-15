@@ -1,1 +1,8 @@
-﻿<h4>Bienvenido @ViewBag.name</h4>
+@{
+    ViewData["Title"] = "Bienvenido";
+}
+
+<div class="ic-panel text-center mt-4">
+    <h1 class="h3">Bienvenido @ViewBag.Name</h1>
+    <a asp-controller="Home" asp-action="Index" class="btn btn-primary mt-2">Ir al catálogo</a>
+</div>

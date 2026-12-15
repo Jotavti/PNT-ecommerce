@@ -1,35 +1,35 @@
-﻿@model e_commerce.ViewModels.LoginViewModel
+@model e_commerce.ViewModels.LoginViewModel
 
 @{
-    ViewData["Title"] = "Login";
+    ViewData["Title"] = "Ingresar";
 }
 
-<h1>Login</h1>
+<div class="ic-auth">
+    <div class="ic-panel">
+        <div class="text-center mb-4">
+            <h1 class="h3 mb-1">Ingresá a i-comers</h1>
+            <p class="text-muted mb-0">Usá tu DNI o tu correo electrónico.</p>
+        </div>
 
-<hr />
-<div class="row">
-    <div class="col-md-4">
         <form asp-action="Login">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
             <div class="form-group">
                 <label asp-for="DNIoEmail" class="control-label"></label>
-                <input asp-for="DNIoEmail" class="form-control" />
-                <span asp-validation-for="DNIoEmail" class="text-danger"></span>
+                <input asp-for="DNIoEmail" class="form-control" autofocus />
+                <span asp-validation-for="DNIoEmail" class="text-danger small"></span>
             </div>
             <div class="form-group">
                 <label asp-for="Password" class="control-label"></label>
                 <input asp-for="Password" class="form-control" />
-                <span asp-validation-for="Password" class="text-danger"></span>
+                <span asp-validation-for="Password" class="text-danger small"></span>
             </div>
-            <div class="form-group">
-                <input type="submit" value="Login" class="btn btn-primary" />
-            </div>
+            <button type="submit" class="btn btn-primary w-100 py-2 mt-2">Ingresar</button>
         </form>
-    </div>
-</div>
 
-<div>
-    No tienes cuenta? <a asp-action="Registro">Registrarse</a>
+        <p class="text-center mt-4 mb-0">
+            ¿No tenés cuenta? <a asp-action="Registro">Registrate</a>
+        </p>
+    </div>
 </div>
 
 @section Scripts {

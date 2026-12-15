@@ -1,59 +1,78 @@
-﻿@model IEnumerable<e_commerce.Models.Producto>
+@model IEnumerable<e_commerce.Models.Producto>
 
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Productos";
 }
 
-<h1>Index</h1>
+<div class="ic-titulo d-flex flex-wrap justify-content-between align-items-end gap-2">
+    <div>
+        <h1>Productos</h1>
+        <p>Alta, baja y modificación de los productos del catálogo.</p>
+    </div>
+    <a asp-action="Create" class="btn btn-acento">+ Nuevo producto</a>
+</div>
 
-<p>
-    <a asp-action="Create">Create New</a>
-</p>
-<table class="table">
-    <thead>
-        <tr>
-            <th>
-                @Html.DisplayNameFor(model => model.Nombre)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Precio)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Stock)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Marca)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Imagen)
-            </th>
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-@foreach (var item in Model) {
-        <tr>
-            <td>
-                @Html.DisplayFor(modelItem => item.Nombre)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Precio)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Stock)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Marca)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Imagen)
-            </td>
-            <td>
-                <a asp-action="Edit" asp-route-id="@item.Id">Edit</a> |
-                <a asp-action="Details" asp-route-id="@item.Id">Details</a> |
-                <a asp-action="Delete" asp-route-id="@item.Id">Delete</a>
-            </td>
-        </tr>
-}
-    </tbody>
-</table>
+<div class="ic-panel">
+    @if (!Model.Any())
+    {
+        <div class="ic-vacio">
+            <p>Todavía no hay productos cargados.</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th></th>
+                        <th>Nombre</th>
+                        <th>Marca</th>
+                        <th class="text-end">Precio</th>
+                        <th class="text-end">Stock</th>
+                        <th class="text-end">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>
+                                @if (!string.IsNullOrEmpty(item.Imagen))
+                                {
+                                    <img src="@item.Imagen" alt="@item.Nombre" class="ic-mini" />
+                                }
+                                else
+                                {
+                                    <span class="ic-mini-letra">@item.Nombre.Substring(0, 1).ToUpper()</span>
+                                }
+                            </td>
+                            <td><strong>@item.Nombre</strong></td>
+                            <td>@item.Marca</td>
+                            <td class="text-end">@item.Precio.ToString("C")</td>
+                            <td class="text-end">
+                                @if (item.Stock == 0)
+                                {
+                                    <span class="ic-stock ic-stock-sin">0</span>
+                                }
+                                else if (item.Stock <= 5)
+                                {
+                                    <span class="ic-stock ic-stock-poco">@item.Stock</span>
+                                }
+                                else
+                                {
+                                    <span class="ic-stock ic-stock-ok">@item.Stock</span>
+                                }
+                            </td>
+                            <td class="text-end text-nowrap">
+                                <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-secondary">Ver</a>
+                                <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">Editar</a>
+                                <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-outline-danger">Borrar</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

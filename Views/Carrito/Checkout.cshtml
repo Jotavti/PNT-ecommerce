@@ -3,52 +3,61 @@
     ViewData["Title"] = "Finalizar compra";
 }
 
-<h1>Finalizar compra</h1>
+<div class="ic-titulo">
+    <h1>Finalizar compra</h1>
+    <p>Completá los datos de envío y confirmá tu orden.</p>
+</div>
 
-<div class="row">
-    <div class="col-md-7">
-        <h4>Resumen</h4>
-        <table class="table">
-            <thead>
-                <tr><th>Producto</th><th>Cantidad</th><th>Precio</th><th>Subtotal</th></tr>
-            </thead>
-            <tbody>
-                @foreach (var item in Model.Carrito.Items)
-                {
-                    <tr>
-                        <td>@item.Nombre</td>
-                        <td>@item.Cantidad</td>
-                        <td>@item.Precio.ToString("C")</td>
-                        <td>@item.Subtotal.ToString("C")</td>
-                    </tr>
-                }
-            </tbody>
-            <tfoot>
-                <tr>
-                    <th colspan="3" class="text-end">Total</th>
-                    <th>@Model.Carrito.CalcularTotalCarrito().ToString("C")</th>
-                </tr>
-            </tfoot>
-        </table>
+<div class="row g-4">
+    <div class="col-lg-5 order-lg-2">
+        <div class="ic-panel">
+            <h4>Resumen de la compra</h4>
+            <table class="table table-sm align-middle">
+                <thead>
+                    <tr><th>Producto</th><th class="text-center">Cant.</th><th class="text-end">Subtotal</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Carrito.Items)
+                    {
+                        <tr>
+                            <td>
+                                @item.Nombre
+                                <div class="small text-muted">@item.Precio.ToString("C") c/u</div>
+                            </td>
+                            <td class="text-center">@item.Cantidad</td>
+                            <td class="text-end">@item.Subtotal.ToString("C")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+            <div class="d-flex justify-content-between align-items-center">
+                <span class="fw-semibold">Total</span>
+                <span class="ic-total">@Model.Carrito.CalcularTotalCarrito().ToString("C")</span>
+            </div>
+        </div>
     </div>
 
-    <div class="col-md-5">
-        <h4>Datos de envío</h4>
-        <form asp-action="Checkout" method="post">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <div class="mb-3">
-                <label asp-for="DireccionEntrega" class="form-label"></label>
-                <input asp-for="DireccionEntrega" class="form-control" />
-                <span asp-validation-for="DireccionEntrega" class="text-danger"></span>
-            </div>
-            <div class="mb-3">
-                <label asp-for="CodPostalEntrega" class="form-label"></label>
-                <input asp-for="CodPostalEntrega" class="form-control" />
-                <span asp-validation-for="CodPostalEntrega" class="text-danger"></span>
-            </div>
-            <button type="submit" class="btn btn-success">Confirmar compra</button>
-            <a asp-action="Index" class="btn btn-link">Volver al carrito</a>
-        </form>
+    <div class="col-lg-7 order-lg-1">
+        <div class="ic-panel">
+            <h4>Datos de envío</h4>
+            <form asp-action="Checkout" method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                <div class="mb-3">
+                    <label asp-for="DireccionEntrega" class="form-label"></label>
+                    <input asp-for="DireccionEntrega" class="form-control" placeholder="Ej: Av. Corrientes 1234" />
+                    <span asp-validation-for="DireccionEntrega" class="text-danger small"></span>
+                </div>
+                <div class="mb-4">
+                    <label asp-for="CodPostalEntrega" class="form-label"></label>
+                    <input asp-for="CodPostalEntrega" class="form-control" placeholder="Ej: 1043" />
+                    <span asp-validation-for="CodPostalEntrega" class="text-danger small"></span>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="submit" class="btn btn-acento px-4">Confirmar compra</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">Volver al carrito</a>
+                </div>
+            </form>
+        </div>
     </div>
 </div>
 

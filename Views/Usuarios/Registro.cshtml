@@ -1,74 +1,80 @@
-﻿@model e_commerce.ViewModels.RegistroViewModel
+@model e_commerce.ViewModels.RegistroViewModel
 
 @{
-    ViewData["Title"] = "Registro";
+    ViewData["Title"] = "Crear cuenta";
 }
 
-<h1>Registro</h1>
+<div class="ic-auth ic-auth-ancho">
+    <div class="ic-panel">
+        <div class="text-center mb-4">
+            <h1 class="h3 mb-1">Creá tu cuenta</h1>
+            <p class="text-muted mb-0">Completá tus datos para empezar a comprar.</p>
+        </div>
 
-<hr />
-<div class="row">
-    <div class="col-md-4">
         <form asp-action="Registro">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <div asp-validation-summary="ModelOnly" class="text-danger small"></div>
             @if (ViewBag.Message != null)
             {
-                <div class="form-group" style="color:green">@ViewBag.Message</div>    
+                <div class="alert alert-success">
+                    @ViewBag.Message <a asp-action="Login" class="alert-link">Ingresar</a>
+                </div>
             }
-            <div class="form-group">
-                <label asp-for="DNI" class="control-label"></label>
-                <input asp-for="DNI" class="form-control" />
-                <span asp-validation-for="DNI" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="Password" class="control-label"></label>
-                <input asp-for="Password" class="form-control" />
-                <span asp-validation-for="Password" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="ConfirmarPassword" class="control-label"></label>
-                <input asp-for="ConfirmarPassword" class="form-control" />
-                <span asp-validation-for="ConfirmarPassword" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="Nombre" class="control-label"></label>
-                <input asp-for="Nombre" class="form-control" />
-                <span asp-validation-for="Nombre" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="Apellido" class="control-label"></label>
-                <input asp-for="Apellido" class="form-control" />
-                <span asp-validation-for="Apellido" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="Correo" class="control-label"></label>
-                <input asp-for="Correo" class="form-control" />
-                <span asp-validation-for="Correo" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="Domicilio" class="control-label"></label>
-                <input asp-for="Domicilio" class="form-control" />
-                <span asp-validation-for="Domicilio" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="CodigoPostal" class="control-label"></label>
-                <input asp-for="CodigoPostal" class="form-control" />
-                <span asp-validation-for="CodigoPostal" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="Telefono" class="control-label"></label>
-                <input asp-for="Telefono" class="form-control" />
-                <span asp-validation-for="Telefono" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <input type="submit" value="Registrarse" class="btn btn-primary" />
-            </div>
-        </form>
-    </div>
-</div>
 
-<div>
-    Ya tienes cuenta? <a asp-action="Login">Loguearse</a>
+            <div class="row">
+                <div class="col-md-6 form-group">
+                    <label asp-for="DNI" class="control-label"></label>
+                    <input asp-for="DNI" class="form-control" />
+                    <span asp-validation-for="DNI" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6 form-group">
+                    <label asp-for="Correo" class="control-label"></label>
+                    <input asp-for="Correo" class="form-control" />
+                    <span asp-validation-for="Correo" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6 form-group">
+                    <label asp-for="Nombre" class="control-label"></label>
+                    <input asp-for="Nombre" class="form-control" />
+                    <span asp-validation-for="Nombre" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6 form-group">
+                    <label asp-for="Apellido" class="control-label"></label>
+                    <input asp-for="Apellido" class="form-control" />
+                    <span asp-validation-for="Apellido" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6 form-group">
+                    <label asp-for="Password" class="control-label"></label>
+                    <input asp-for="Password" class="form-control" />
+                    <span asp-validation-for="Password" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6 form-group">
+                    <label asp-for="ConfirmarPassword" class="control-label"></label>
+                    <input asp-for="ConfirmarPassword" class="form-control" />
+                    <span asp-validation-for="ConfirmarPassword" class="text-danger small"></span>
+                </div>
+                <div class="col-md-8 form-group">
+                    <label asp-for="Domicilio" class="control-label"></label>
+                    <input asp-for="Domicilio" class="form-control" />
+                    <span asp-validation-for="Domicilio" class="text-danger small"></span>
+                </div>
+                <div class="col-md-4 form-group">
+                    <label asp-for="CodigoPostal" class="control-label"></label>
+                    <input asp-for="CodigoPostal" class="form-control" />
+                    <span asp-validation-for="CodigoPostal" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6 form-group">
+                    <label asp-for="Telefono" class="control-label"></label>
+                    <input asp-for="Telefono" class="form-control" />
+                    <span asp-validation-for="Telefono" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-acento w-100 py-2 mt-2">Crear cuenta</button>
+        </form>
+
+        <p class="text-center mt-4 mb-0">
+            ¿Ya tenés cuenta? <a asp-action="Login">Ingresá</a>
+        </p>
+    </div>
 </div>
 
 @section Scripts {
