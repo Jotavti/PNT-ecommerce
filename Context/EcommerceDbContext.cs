@@ -18,7 +18,8 @@ namespace e_commerce.Context
         {
             base.OnModelCreating(modelBuilder);
 
-            // Usuario administrador inicial, para poder entrar al ABM de productos
+            // Usuarios iniciales: el administrador (ABM de productos y usuarios)
+            // y un cliente de prueba para hacer compras
             modelBuilder.Entity<Usuario>().HasData(new Usuario
             {
                 DNI = "11111111",
@@ -30,6 +31,18 @@ namespace e_commerce.Context
                 CodigoPostal = "0000",
                 Telefono = 0,
                 Rol = "Admin"
+            },
+            new Usuario
+            {
+                DNI = "39204279",
+                Password = "1234",
+                Nombre = "Juan",
+                Apellido = "Cliente",
+                Correo = "cliente@tienda.com",
+                Domicilio = "Av. Corrientes 1234",
+                CodigoPostal = "1043",
+                Telefono = 1122334455,
+                Rol = "Cliente"
             });
         }
     }

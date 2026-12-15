@@ -185,6 +185,18 @@ namespace e_commerce.Migrations
                             Password = "admin1234",
                             Rol = "Admin",
                             Telefono = 0
+                        },
+                        new
+                        {
+                            DNI = "39204279",
+                            Apellido = "Cliente",
+                            CodigoPostal = "1043",
+                            Correo = "cliente@tienda.com",
+                            Domicilio = "Av. Corrientes 1234",
+                            Nombre = "Juan",
+                            Password = "1234",
+                            Rol = "Cliente",
+                            Telefono = 1122334455
                         });
                 });
 
