@@ -522,3 +522,5 @@ FodyWeavers.xsd
 
 ### VisualStudio Patch ###
 # Additional files built by Visual Studio
+# Base de datos SQLite local (solo para pruebas)
+ecommerce.db*
