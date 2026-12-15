@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations.Schema;
+using System.ComponentModel.DataAnnotations.Schema;
 using System.ComponentModel.DataAnnotations;
 using Microsoft.EntityFrameworkCore;
 using System.Xml.Linq;
@@ -10,7 +10,7 @@ namespace e_commerce.Models
     public class Usuario
     {
         [Key]
-        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+        [DatabaseGenerated(DatabaseGeneratedOption.None)]
         public string DNI { get; set; }
         
         [Required(ErrorMessage = "Ingreso de contraseña Obligatorio")]
@@ -38,6 +38,13 @@ namespace e_commerce.Models
 
         [Required(ErrorMessage = "Ingreso de teléfono Obligatorio")]
         public int Telefono { get; set; }
+
+        // Rol del usuario: "Cliente" (por defecto) o "Admin" (puede hacer el ABM de productos y usuarios)
+        [MaxLength(20)]
+        public string Rol { get; set; } = Roles.Cliente;
+
+        // Un usuario puede tener muchas órdenes de compra (1..n)
+        public List<Orden> Ordenes { get; set; } = new();
 
     }
 

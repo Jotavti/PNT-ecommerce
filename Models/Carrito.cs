@@ -1,18 +1,56 @@
-﻿using System.ComponentModel.DataAnnotations.Schema;
-using System.ComponentModel.DataAnnotations;
-
 namespace e_commerce.Models
 {
+    // El carrito del usuario logueado. Se guarda en la Session (no en la base de datos)
+    // porque es temporal: cuando se finaliza la compra se convierte en una Orden.
     public class Carrito
     {
-        [Key]
-        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
-        public int IdCarrito { get; set; }
+        public List<ItemCarrito> Items { get; set; } = new();
 
-        public List<CarritoItem> ItemsDeCarrito { get; set; }
-        public double? PrecioTotal { get; set; }
-        public int? CantTotal { get; set; }
-        
-        
+        // Busca un producto dentro del carrito (buscaProducto en el UML)
+        public ItemCarrito? BuscaProducto(int productoId)
+        {
+            return Items.FirstOrDefault(i => i.ProductoId == productoId);
+        }
+
+        // Agrega un producto o suma unidades si ya estaba (agregaProducto en el UML).
+        // El control de stock lo hace el controller antes de llamar a este método.
+        public void AgregaProducto(Producto producto, int cantidad)
+        {
+            var item = BuscaProducto(producto.Id);
+            if (item == null)
+            {
+                Items.Add(new ItemCarrito
+                {
+                    ProductoId = producto.Id,
+                    Nombre = producto.Nombre,
+                    Precio = producto.Precio,
+                    Cantidad = cantidad
+                });
+            }
+            else
+            {
+                item.Cantidad += cantidad;
+            }
+        }
+
+        // Quita un producto del carrito (eliminaProducto en el UML)
+        public bool EliminaProducto(int productoId)
+        {
+            var item = BuscaProducto(productoId);
+            if (item == null) return false;
+            Items.Remove(item);
+            return true;
+        }
+
+        // Deja el carrito vacío (vaciarCarrito en el UML)
+        public void VaciarCarrito() => Items.Clear();
+
+        // Suma de los subtotales (calcularTotalCarrito en el UML)
+        public double CalcularTotalCarrito() => Items.Sum(i => i.Subtotal);
+
+        // Cantidad total de unidades (para mostrar en el menú)
+        public int CantidadTotal() => Items.Sum(i => i.Cantidad);
+
+        public bool EstaVacio => Items.Count == 0;
     }
 }

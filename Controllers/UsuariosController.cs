@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -26,6 +26,7 @@ namespace e_commerce.Controllers
 
         // GET: Usuarios
         // TODO ****Hay que modificar FRONT que es lo que muestra OJO****
+        [Authorize(Roles = Roles.Admin)]
         public async Task<IActionResult> Index()
         {
             return View(await _context.Usuarios.ToListAsync());
@@ -33,6 +34,7 @@ namespace e_commerce.Controllers
 
         // GET: Usuarios/Details/5
         // TODO ****Hay que modificar FRONT que es lo que muestra OJO****
+        [Authorize(Roles = Roles.Admin)]
         public async Task<IActionResult> Details(string id)
         {
             if (id == null)
@@ -99,25 +101,29 @@ namespace e_commerce.Controllers
 
         // POST: Login
         [HttpPost]
-        public IActionResult Login(LoginViewModel model)
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Login(LoginViewModel model)
         {
             if (ModelState.IsValid)
             {
-                var usuario = _context.Usuarios.Where(x => (x.DNI == model.DNIoEmail || x.Correo == model.DNIoEmail) && x.Password == model.Password).FirstOrDefault();
-                
+                var usuario = await _context.Usuarios
+                    .FirstOrDefaultAsync(x => (x.DNI == model.DNIoEmail || x.Correo == model.DNIoEmail) && x.Password == model.Password);
+
                 if (usuario != null)
                 {
-                    //Si encuentra crea la cookie
+                    // Si lo encuentra crea la cookie con los datos (claims) del usuario
                     var claims = new List<Claim>
                     {
-                        new Claim(ClaimTypes.Name, usuario.Nombre),
-                        new Claim(ClaimTypes.Role, "Usuario"),
+                        new Claim(ClaimTypes.NameIdentifier, usuario.DNI), // para saber quién compra
+                        new Claim(ClaimTypes.Name, usuario.Nombre),        // para el saludo del menú
+                        new Claim(ClaimTypes.Role, usuario.Rol),           // "Admin" o "Cliente"
                     };
 
                     var claimsIdentity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
-                    HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, new ClaimsPrincipal(claimsIdentity));
+                    // await: esperamos a que la cookie quede creada antes de redirigir
+                    await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, new ClaimsPrincipal(claimsIdentity));
 
-                    return RedirectToAction("PaginaSegura");
+                    return RedirectToAction("Index", "Home");
                 }
                 else
                 {
@@ -128,10 +134,11 @@ namespace e_commerce.Controllers
         }
 
         // LogOut
-        public IActionResult LogOut() 
+        public async Task<IActionResult> LogOut()
         {
-            HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
-            return RedirectToAction("Index");
+            await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+            HttpContext.Session.Clear(); // vacía el carrito del usuario que se va
+            return RedirectToAction("Index", "Home");
         }
 
 
@@ -145,6 +152,7 @@ namespace e_commerce.Controllers
         }
 
         // GET: Usuarios/Edit/5
+        [Authorize(Roles = Roles.Admin)]
         public async Task<IActionResult> Edit(string id)
         {
             if (id == null)
@@ -163,7 +171,8 @@ namespace e_commerce.Controllers
         // POST: Usuarios/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(string id, [Bind("DNI,Password,Nombre,Apellido,Correo,Domicilio,CodigoPostal,Telefono")] Usuario usuario)
+        [Authorize(Roles = Roles.Admin)]
+        public async Task<IActionResult> Edit(string id, [Bind("DNI,Password,Nombre,Apellido,Correo,Domicilio,CodigoPostal,Telefono,Rol")] Usuario usuario)
         {
             if (id != usuario.DNI)
             {
@@ -195,6 +204,7 @@ namespace e_commerce.Controllers
 
         
         // GET: Usuarios/Delete/5
+        [Authorize(Roles = Roles.Admin)]
         public async Task<IActionResult> Delete(string id)
         {
             if (id == null)
@@ -215,6 +225,7 @@ namespace e_commerce.Controllers
         // POST: Usuarios/Delete/5
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = Roles.Admin)]
         public async Task<IActionResult> DeleteConfirmed(string id)
         {
             var usuario = await _context.Usuarios.FindAsync(id);

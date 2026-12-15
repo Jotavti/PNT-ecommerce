@@ -1,47 +1,271 @@
-﻿using e_commerce.Context;
+using e_commerce.Context;
+using e_commerce.Helpers;
 using e_commerce.Models;
+using e_commerce.ViewModels;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using System.Security.Claims;
 
 namespace e_commerce.Controllers
 {
+    // Para usar el carrito hay que estar logueado
+    [Authorize]
     public class CarritoController : Controller
     {
+        // Clave con la que guardamos el carrito en la Session
+        public const string ClaveCarrito = "Carrito";
+
         private readonly EcommerceDbContext _context;
-        private readonly List<CarritoItem> _itemsCarrito;
 
         public CarritoController(EcommerceDbContext context)
         {
             _context = context;
-            _itemsCarrito = new List<CarritoItem>();
         }
 
+        // ---------- Helpers para leer y guardar el carrito en la Session ----------
+
+        private Carrito ObtenerCarrito()
+        {
+            return HttpContext.Session.GetObject<Carrito>(ClaveCarrito) ?? new Carrito();
+        }
+
+        private void GuardarCarrito(Carrito carrito)
+        {
+            HttpContext.Session.SetObject(ClaveCarrito, carrito);
+        }
+
+        // ---------- Ver el carrito ----------
+
+        // GET: Carrito
         public IActionResult Index()
         {
-            return View();
+            return View(ObtenerCarrito());
         }
 
-        public IActionResult AgregaCarrito(int id) {
-            
-            var productoAgregar = _context.Productos.Find(id);
+        // ---------- Agregar un producto (con cantidad y control de stock) ----------
 
-            var existeItemCarrito = _itemsCarrito.FirstOrDefault(item  => item.Producto.Id == id);
-
-            if (existeItemCarrito != null)
+        // POST: Carrito/Agregar
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Agregar(int id, int cantidad = 1)
+        {
+            var producto = await _context.Productos.FindAsync(id);
+            if (producto == null)
             {
-                existeItemCarrito.CantProd++;
+                return NotFound();
+            }
 
+            var carrito = ObtenerCarrito();
+            // Lo que ya tenía en el carrito + lo que quiere agregar no puede superar el stock
+            int yaEnCarrito = carrito.BuscaProducto(id)?.Cantidad ?? 0;
+
+            if (cantidad <= 0)
+            {
+                TempData["Error"] = "La cantidad debe ser mayor a 0.";
+            }
+            else if (!producto.TieneUnidades(yaEnCarrito + cantidad))
+            {
+                TempData["Error"] = $"No hay stock suficiente de {producto.Nombre}. Disponible: {producto.Stock}, ya tenés {yaEnCarrito} en el carrito.";
             }
             else
             {
-                _itemsCarrito.Add(new CarritoItem
-                {
-                    Producto = productoAgregar,
-                    CantProd = 1
-                });
-
+                carrito.AgregaProducto(producto, cantidad);
+                GuardarCarrito(carrito);
+                TempData["Ok"] = $"Se agregó {cantidad} x {producto.Nombre} al carrito.";
             }
 
-            return RedirectToAction("CarritoView");
+            return RedirectToAction(nameof(Index));
+        }
+
+        // ---------- Cambiar la cantidad de un producto ----------
+
+        // POST: Carrito/Actualizar
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Actualizar(int id, int cantidad)
+        {
+            var carrito = ObtenerCarrito();
+            var item = carrito.BuscaProducto(id);
+            if (item == null)
+            {
+                return RedirectToAction(nameof(Index));
+            }
+
+            if (cantidad <= 0)
+            {
+                carrito.EliminaProducto(id);
+            }
+            else
+            {
+                var producto = await _context.Productos.FindAsync(id);
+                if (producto == null || !producto.TieneUnidades(cantidad))
+                {
+                    TempData["Error"] = $"No hay stock suficiente de {item.Nombre}. Disponible: {producto?.Stock ?? 0}.";
+                    return RedirectToAction(nameof(Index));
+                }
+                item.Cantidad = cantidad;
+            }
+
+            GuardarCarrito(carrito);
+            return RedirectToAction(nameof(Index));
+        }
+
+        // ---------- Quitar un producto ----------
+
+        // POST: Carrito/Quitar/5
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult Quitar(int id)
+        {
+            var carrito = ObtenerCarrito();
+            carrito.EliminaProducto(id);
+            GuardarCarrito(carrito);
+            return RedirectToAction(nameof(Index));
+        }
+
+        // ---------- Vaciar el carrito ----------
+
+        // POST: Carrito/Vaciar
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult Vaciar()
+        {
+            var carrito = ObtenerCarrito();
+            carrito.VaciarCarrito();
+            GuardarCarrito(carrito);
+            return RedirectToAction(nameof(Index));
+        }
+
+        // ---------- Finalizar compra ----------
+
+        // GET: Carrito/Checkout -> muestra el resumen y pide los datos de envío
+        public async Task<IActionResult> Checkout()
+        {
+            var carrito = ObtenerCarrito();
+            if (carrito.EstaVacio)
+            {
+                TempData["Error"] = "El carrito está vacío.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            // Proponemos el domicilio del usuario como dirección de entrega
+            var usuario = await _context.Usuarios.FindAsync(DniUsuarioLogueado());
+            var model = new CheckoutViewModel
+            {
+                Carrito = carrito,
+                DireccionEntrega = usuario?.Domicilio ?? "",
+                CodPostalEntrega = usuario?.CodigoPostal ?? ""
+            };
+            return View(model);
+        }
+
+        // POST: Carrito/Checkout -> crea la orden, descuenta stock y vacía el carrito
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Checkout(CheckoutViewModel model)
+        {
+            var carrito = ObtenerCarrito();
+            model.Carrito = carrito;
+
+            if (carrito.EstaVacio)
+            {
+                TempData["Error"] = "El carrito está vacío.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+
+            // Transacción: o se guarda TODO (orden + descuento de stock) o no se guarda NADA
+            using var transaccion = await _context.Database.BeginTransactionAsync();
+
+            var orden = new Orden
+            {
+                UsuarioDNI = DniUsuarioLogueado(),
+                FechaOrden = DateTime.Now,
+                DireccionEntrega = model.DireccionEntrega,
+                CodPostalEntrega = model.CodPostalEntrega
+            };
+
+            foreach (var item in carrito.Items)
+            {
+                // Volvemos a leer el producto de la base: el stock pudo cambiar
+                // desde que se agregó al carrito (otro cliente pudo comprarlo)
+                var producto = await _context.Productos.FindAsync(item.ProductoId);
+                if (producto == null || !producto.TieneUnidades(item.Cantidad))
+                {
+                    await transaccion.RollbackAsync();
+                    ModelState.AddModelError("", $"No hay stock suficiente de {item.Nombre}. Disponible: {producto?.Stock ?? 0}. Modificá la cantidad en el carrito.");
+                    return View(model);
+                }
+
+                // Descontar stock (nunca queda negativo por la validación de arriba)
+                producto.Stock -= item.Cantidad;
+
+                orden.Items.Add(new OrdenItem
+                {
+                    ProductoId = producto.Id,
+                    Cantidad = item.Cantidad,
+                    PrecioUnitario = producto.Precio // precio actual de la base, no el del navegador
+                });
+            }
+
+            // Totales calculados en el servidor
+            orden.Total = orden.Items.Sum(i => i.Subtotal);
+            orden.CantProd = orden.Items.Sum(i => i.Cantidad);
+
+            _context.Ordenes.Add(orden);
+            await _context.SaveChangesAsync();
+            await transaccion.CommitAsync();
+
+            // Compra terminada: vaciamos el carrito
+            carrito.VaciarCarrito();
+            GuardarCarrito(carrito);
+
+            return RedirectToAction(nameof(Confirmacion), new { id = orden.NroOrden });
+        }
+
+        // GET: Carrito/Confirmacion/5 -> muestra la orden recién creada
+        public async Task<IActionResult> Confirmacion(int id)
+        {
+            var orden = await BuscarOrdenDelUsuario(id);
+            if (orden == null)
+            {
+                return NotFound();
+            }
+            return View(orden);
+        }
+
+        // GET: Carrito/MisOrdenes -> historial de compras del usuario
+        public async Task<IActionResult> MisOrdenes()
+        {
+            var dni = DniUsuarioLogueado();
+            var ordenes = await _context.Ordenes
+                .Where(o => o.UsuarioDNI == dni)
+                .Include(o => o.Items).ThenInclude(i => i.Producto)
+                .OrderByDescending(o => o.FechaOrden)
+                .ToListAsync();
+            return View(ordenes);
+        }
+
+        // ---------- Auxiliares ----------
+
+        // DNI del usuario logueado (lo guardamos como claim NameIdentifier en el login)
+        private string DniUsuarioLogueado()
+        {
+            return User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "";
+        }
+
+        // Solo deja ver órdenes propias (un usuario no puede ver la orden de otro cambiando el número en la URL)
+        private Task<Orden?> BuscarOrdenDelUsuario(int nroOrden)
+        {
+            var dni = DniUsuarioLogueado();
+            return _context.Ordenes
+                .Include(o => o.Items).ThenInclude(i => i.Producto)
+                .FirstOrDefaultAsync(o => o.NroOrden == nroOrden && o.UsuarioDNI == dni);
         }
     }
 }

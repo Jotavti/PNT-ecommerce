@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -7,9 +7,12 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using e_commerce.Context;
 using e_commerce.Models;
+using Microsoft.AspNetCore.Authorization;
 
 namespace e_commerce.Controllers
 {
+    // Solo el administrador puede dar de alta, modificar y borrar productos
+    [Authorize(Roles = Roles.Admin)]
     public class ProductoesController : Controller
     {
         private readonly EcommerceDbContext _context;
