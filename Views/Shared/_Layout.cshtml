@@ -26,14 +26,14 @@
                         {
                             <li class="nav-item">
                                 <a class="nav-link text-dark" asp-controller="Carrito" asp-action="Index">
-                                    Carrito (@(Context.Session.GetObject<Carrito>(e_commerce.Controllers.CarritoController.ClaveCarrito)?.CantidadTotal() ?? 0))
+                                    Carrito (@(Context.Session.GetInt32("CantidadCarrito") ?? 0))
                                 </a>
                             </li>
                             <li class="nav-item">
                                 <a class="nav-link text-dark" asp-controller="Carrito" asp-action="MisOrdenes">Mis órdenes</a>
                             </li>
                         }
-                        @if (User.IsInRole(Roles.Admin))
+                        @if (User.IsInRole("Admin"))
                         {
                             <li class="nav-item">
                                 <a class="nav-link text-dark" asp-controller="Productoes" asp-action="Index">Productos (Admin)</a>

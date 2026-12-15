@@ -12,7 +12,7 @@ using e_commerce.Context;
 namespace e_commerce.Migrations
 {
     [DbContext(typeof(EcommerceDbContext))]
-    [Migration("20261215022510_CarritoOrdenesRoles")]
+    [Migration("20261215023231_CarritoOrdenesRoles")]
     partial class CarritoOrdenesRoles
     {
         /// <inheritdoc />
@@ -196,7 +196,7 @@ namespace e_commerce.Migrations
                     b.HasOne("e_commerce.Models.Usuario", "Usuario")
                         .WithMany("Ordenes")
                         .HasForeignKey("UsuarioDNI")
-                        .OnDelete(DeleteBehavior.Restrict)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Usuario");
@@ -213,7 +213,7 @@ namespace e_commerce.Migrations
                     b.HasOne("e_commerce.Models.Producto", "Producto")
                         .WithMany()
                         .HasForeignKey("ProductoId")
-                        .OnDelete(DeleteBehavior.Restrict)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Orden");

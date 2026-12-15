@@ -7,7 +7,7 @@
 
 <partial name="_Mensajes" />
 
-@if (Model.EstaVacio)
+@if (Model.EstaVacio())
 {
     <p>Tu carrito está vacío.</p>
     <a asp-controller="Home" asp-action="Index" class="btn btn-primary">Ir al catálogo</a>

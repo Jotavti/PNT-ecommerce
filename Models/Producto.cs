@@ -29,7 +29,10 @@ namespace e_commerce.Models
         public string? Imagen { get; set; }
 
         // Verifica si hay stock suficiente para la cantidad pedida (tieneUnidades en el UML)
-        public bool TieneUnidades(int cantidad) => cantidad > 0 && Stock >= cantidad;
+        public bool TieneUnidades(int cantidad)
+        {
+            return cantidad > 0 && Stock >= cantidad;
+        }
 
     }
 }

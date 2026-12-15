@@ -41,7 +41,7 @@ namespace e_commerce.Models
 
         // Rol del usuario: "Cliente" (por defecto) o "Admin" (puede hacer el ABM de productos y usuarios)
         [MaxLength(20)]
-        public string Rol { get; set; } = Roles.Cliente;
+        public string Rol { get; set; } = "Cliente";
 
         // Un usuario puede tener muchas órdenes de compra (1..n)
         public List<Orden> Ordenes { get; set; } = new();

@@ -12,6 +12,7 @@ namespace e_commerce.Models
 
         // Usuario que hizo la compra (FK al DNI)
         [Required]
+        [ForeignKey("Usuario")]
         public string UsuarioDNI { get; set; } = "";
         public Usuario? Usuario { get; set; }
 

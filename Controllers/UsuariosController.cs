@@ -26,7 +26,7 @@ namespace e_commerce.Controllers
 
         // GET: Usuarios
         // TODO ****Hay que modificar FRONT que es lo que muestra OJO****
-        [Authorize(Roles = Roles.Admin)]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Index()
         {
             return View(await _context.Usuarios.ToListAsync());
@@ -34,7 +34,7 @@ namespace e_commerce.Controllers
 
         // GET: Usuarios/Details/5
         // TODO ****Hay que modificar FRONT que es lo que muestra OJO****
-        [Authorize(Roles = Roles.Admin)]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Details(string id)
         {
             if (id == null)
@@ -152,7 +152,7 @@ namespace e_commerce.Controllers
         }
 
         // GET: Usuarios/Edit/5
-        [Authorize(Roles = Roles.Admin)]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Edit(string id)
         {
             if (id == null)
@@ -171,7 +171,7 @@ namespace e_commerce.Controllers
         // POST: Usuarios/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        [Authorize(Roles = Roles.Admin)]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Edit(string id, [Bind("DNI,Password,Nombre,Apellido,Correo,Domicilio,CodigoPostal,Telefono,Rol")] Usuario usuario)
         {
             if (id != usuario.DNI)
@@ -204,7 +204,7 @@ namespace e_commerce.Controllers
 
         
         // GET: Usuarios/Delete/5
-        [Authorize(Roles = Roles.Admin)]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Delete(string id)
         {
             if (id == null)
@@ -225,7 +225,7 @@ namespace e_commerce.Controllers
         // POST: Usuarios/Delete/5
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
-        [Authorize(Roles = Roles.Admin)]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> DeleteConfirmed(string id)
         {
             var usuario = await _context.Usuarios.FindAsync(id);
