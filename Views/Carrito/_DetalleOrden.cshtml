@@ -3,8 +3,8 @@
 <div class="ic-orden-cabecera">
     <div>
         <div class="ic-orden-nro">Orden N° @Model.NroOrden</div>
-        @* "o" = formato ISO 8601, por ejemplo 2026-12-15T10:30:00.0000000 *@
-        <div class="ic-dato">Fecha (ISO 8601): @Model.FechaOrden.ToString("o")</div>
+        @* La fecha se guarda en la base en ISO 8601; acá solo se muestra como día-mes-año hora:minutos *@
+        <div class="ic-dato">Fecha: @Model.FechaOrden.ToString("dd-MM-yyyy HH:mm")</div>
         <div class="ic-dato">Entrega: @Model.DireccionEntrega (CP @Model.CodPostalEntrega)</div>
     </div>
     <div class="text-end">
