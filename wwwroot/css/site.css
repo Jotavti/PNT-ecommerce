@@ -68,8 +68,20 @@ h1, h2, h3, h4, h5 {
   color: #fff;
 }
 
-.ic-navbar .navbar-brand span {
-  color: var(--ic-acento);
+.ic-navbar .navbar-brand {
+  padding: 0;
+}
+
+/* Logo de i-comers en la barra y en el pie */
+.ic-logo {
+  height: 42px;
+  width: auto;
+}
+
+.ic-logo-footer {
+  height: 30px;
+  width: auto;
+  vertical-align: middle;
 }
 
 .ic-navbar .nav-link {
